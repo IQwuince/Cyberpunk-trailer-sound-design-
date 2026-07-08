@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cyberpunk Trailer Sound Design</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Arial, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #0b0d12;
+        color: #f2f5fa;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+      }
+
+      h1 {
+        margin-top: 0;
+        color: #9ae6ff;
+      }
+
+      video,
+      audio,
+      select,
+      button {
+        width: 100%;
+        margin-top: 12px;
+      }
+
+      .hint {
+        color: #b9c3d3;
+        font-size: 0.95rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <h1>Cyberpunk Trailer Sound Design</h1>
+      <p>Select a sound track and play the trailer.</p>
+
+      <video id="trailer" controls preload="metadata" muted>
+        <source src="media/trailer.mp4" type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
+
+      <label for="track-picker">Choose a sound track:</label>
+      <select id="track-picker">
+        <option value="media/track-original.mp3">Original Style</option>
+        <option value="media/track-heavy.mp3">Heavy Impact</option>
+        <option value="media/track-ambient.mp3">Ambient Future</option>
+      </select>
+
+      <audio id="soundtrack" controls preload="metadata">
+        <source src="media/track-original.mp3" type="audio/mpeg" />
+        Your browser does not support the audio element.
+      </audio>
+
+      <p class="hint">
+        Put your trailer and audio files in <code>media/</code> and keep the file names used above, or update the source paths.
+      </p>
+    </main>
+
+    <script>
+      const trailer = document.getElementById('trailer');
+      const soundtrack = document.getElementById('soundtrack');
+      const trackPicker = document.getElementById('track-picker');
+
+      function syncPlayback() {
+        soundtrack.currentTime = trailer.currentTime;
+      }
+
+      trailer.addEventListener('play', () => {
+        syncPlayback();
+        soundtrack.play().catch(() => {});
+      });
+
+      trailer.addEventListener('pause', () => soundtrack.pause());
+      trailer.addEventListener('seeking', syncPlayback);
+      trailer.addEventListener('ratechange', () => {
+        soundtrack.playbackRate = trailer.playbackRate;
+      });
+
+      trackPicker.addEventListener('change', (event) => {
+        const wasPlaying = !trailer.paused;
+        soundtrack.pause();
+        soundtrack.src = event.target.value;
+        syncPlayback();
+
+        if (wasPlaying) {
+          soundtrack.play().catch(() => {});
+        }
+      });
+    </script>
+  </body>
+</html>
